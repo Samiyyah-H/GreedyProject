@@ -1,0 +1,176 @@
+#include <iostream>
+#include <stdlib.h> 
+#include <time.h>
+
+using namespace std;
+
+	
+	void merge(int arr[][2], int begin, int mid, int end) {
+		int n1 = mid - begin + 1;
+		int n2 = end - mid;
+
+		int L[n1][2], M[n2][2];
+
+		for (int i = 0; i < n1; i++)
+		{
+			L[i][0] = arr[begin + i][0];
+			L[i][1] = arr[begin + i][1];
+		}
+		for (int j = 0; j < n2; j++)
+		{
+			M[j][0] = arr[mid + 1 + j][0];
+			M[j][1] = arr[mid + 1+ j][1];
+		}
+
+		int i, j, k;
+		i = 0;
+		j = 0;
+		k = begin;
+
+		while (i < n1 && j < n2) {
+			if (L[i][0] <= M[j][0]) {
+				arr[k][0] = L[i][0];
+				arr[k][1] = L[i][1];
+				i++;
+			}
+			else {
+				arr[k][0] = M[j][0];
+				arr[k][1] = L[i][1];
+				j++;
+			}
+			k++;
+		}
+		while (i < n1) {
+			arr[k][0] = L[i][0];
+			arr[k][1] = L[i][1];
+			i++;
+			k++;
+		}
+
+		while (j < n2) {
+			arr[k][0] = M[j][0];
+			arr[k][1] = M[j][1];
+			j++;
+			k++;
+		}
+	}
+
+	void mergeSort(int arr[][2], int begin, int end)
+	{
+		if (begin < end)
+		{
+		int mid = begin + (end - begin) / 2;
+		mergeSort(arr, begin, mid);
+		mergeSort(arr, mid + 1, end);
+		merge(arr, begin, mid, end);
+		}
+
+	}
+		
+void SortBasedOnFinishTimes(int* activityIDs, int* startTimes, int* finishTimes,int numActivities) {
+
+	int vec[numActivities][2];
+
+	for (int i = 0; i < numActivities; i++)
+	{
+		vec[i][0] = finishTimes[i];
+		vec[i][1] = i;
+	}
+
+	mergeSort(vec, 0, numActivities - 1);
+
+	for (int i = 0; i < numActivities; i++)
+		finishTimes[i] = vec[i][0];
+
+	for (int i = 0; i < numActivities; i++)
+		vec[i][0] = activityIDs[i];
+
+	for (int i = 0; i < numActivities; i++)
+		activityIDs[i] = vec[1][0]; 
+		
+	for (int i = 0; i < numActivities; i++)
+		vec[i][0] = startTimes[i];
+
+	for (int i = 0; i < numActivities; i++)
+		startTimes[i] = vec[1][0];
+
+	
+
+}
+void PrintArray(int* array, int arraySize) {
+	for (int index = 0; index < arraySize; index++) {
+		cout << array[index] << "\t";
+	}
+	cout << endl;
+}
+
+int main() {
+
+	int numActivities;
+	cout << "Enter the number of activities: ";
+	cin >> numActivities;
+
+	srand(time(NULL));
+
+	int* activityIDs = new int[numActivities];
+	int* startTimes = new int[numActivities];
+	int* finishTimes = new int[numActivities];
+	
+	int maxDiffSuccessiveStartTime = 3;
+	int maxActivityDuration = 6;
+	
+	startTimes[0] = 1;
+	
+	for (int index = 0; index < numActivities; index++) {
+		
+		activityIDs[index] = index + 1;
+		
+		if (index > 0)
+			startTimes[index] = startTimes[index - 1] + 1 + (rand() %
+				maxDiffSuccessiveStartTime);
+		
+		finishTimes[index] = startTimes[index] + 1 + (rand() %
+			maxActivityDuration);
+	}
+	
+	cout << "Before sorting: " << endl;
+	cout << "Activities and their start/finish times " << endl;
+	
+	PrintArray(activityIDs, numActivities);
+	PrintArray(startTimes, numActivities);
+	PrintArray(finishTimes, numActivities);
+	
+	SortBasedOnFinishTimes(activityIDs, startTimes, finishTimes, numActivities);
+	
+	cout << "After sorting: " << endl;
+	cout << "Activities and their start/finish times " << endl;
+	
+	PrintArray(activityIDs, numActivities);
+	PrintArray(startTimes, numActivities);
+	PrintArray(finishTimes, numActivities);
+	
+	cout << endl;
+	
+	{
+		int j = 0; 
+
+		cout << activityIDs[0] << " ";
+
+		for (int i = 1; i < numActivities; i++)
+		{
+			if (startTimes[i] >= finishTimes[j])
+			{
+				j = i;
+				cout << activityIDs[i] << " ";
+			}
+		}
+
+		
+			
+	
+
+	system("pause");
+
+	return 0;
+}
+}
